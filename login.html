@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACK — Sign In</title>
+  <meta name="description" content="Sign in to TRACK — your personal finance intelligence platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="theme-color" content="#080b18">
+
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+
+  <!-- Animated mesh background -->
+  <div class="mesh-bg" aria-hidden="true">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+  </div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <div class="auth-shell">
+
+    <!-- Left: Branding panel -->
+    <aside class="brand-panel" aria-hidden="true">
+      <div class="brand-panel-inner">
+        <div class="bp-logo">
+          <div class="bp-logo-glyph">
+            <svg width="32" height="32" viewBox="0 0 28 28" fill="none">
+              <path d="M4 20L10 12L15 17L20 8L24 14" stroke="url(#lg1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="14" r="2.5" fill="url(#lg1)"/>
+              <defs>
+                <linearGradient id="lg1" x1="4" y1="20" x2="24" y2="8" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a78bfa"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="bp-logo-name">TRACK</span>
+        </div>
+
+        <div class="bp-headline">
+          <h1>Your money.<br/>Your rules.</h1>
+          <p>Log every rupee, set smart budgets, and see exactly where your money goes — beautifully.</p>
+        </div>
+
+        <ul class="bp-features" role="list">
+          <li class="bp-feature">
+            <div class="bp-feature-icon" style="background:rgba(139,92,246,0.15);color:#a78bfa">💰</div>
+            <div>
+              <strong>Expense Tracking</strong>
+              <span>Log daily spends by category</span>
+            </div>
+          </li>
+          <li class="bp-feature">
+            <div class="bp-feature-icon" style="background:rgba(56,189,248,0.15);color:#38bdf8">🎯</div>
+            <div>
+              <strong>Smart Budgets</strong>
+              <span>Set monthly limits with visual alerts</span>
+            </div>
+          </li>
+          <li class="bp-feature">
+            <div class="bp-feature-icon" style="background:rgba(16,185,129,0.15);color:#34d399">🔒</div>
+            <div>
+              <strong>100% Private</strong>
+              <span>Your data, only visible to you</span>
+            </div>
+          </li>
+          <li class="bp-feature">
+            <div class="bp-feature-icon" style="background:rgba(245,158,11,0.15);color:#fbbf24">☁️</div>
+            <div>
+              <strong>Sync Everywhere</strong>
+              <span>Access from any device, anytime</span>
+            </div>
+          </li>
+        </ul>
+
+        <p class="bp-footer">Free forever · No credit card needed</p>
+      </div>
+    </aside>
+
+    <!-- Right: Auth form -->
+    <main class="auth-panel" role="main">
+      <div class="auth-card">
+
+        <!-- Mobile logo -->
+        <div class="mobile-logo" aria-label="TRACK">
+          <div class="bp-logo-glyph" style="width:36px;height:36px">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+              <path d="M4 20L10 12L15 17L20 8L24 14" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="14" r="2.5" fill="url(#lg2)"/>
+              <defs>
+                <linearGradient id="lg2" x1="4" y1="20" x2="24" y2="8" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a78bfa"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <span class="bp-logo-name" style="font-size:1.4rem">TRACK</span>
+        </div>
+
+        <!-- Tab switcher -->
+        <div class="tab-row" role="tablist" aria-label="Sign in or create account">
+          <button class="tab-btn active" id="tab-signin" role="tab" aria-selected="true" aria-controls="pane-signin">Sign In</button>
+          <button class="tab-btn" id="tab-signup" role="tab" aria-selected="false" aria-controls="pane-signup">Create Account</button>
+          <div class="tab-underline" id="tab-underline" aria-hidden="true"></div>
+        </div>
+
+        <!-- ── SIGN IN pane ── -->
+        <div class="auth-pane" id="pane-signin" role="tabpanel" aria-labelledby="tab-signin">
+          <p class="auth-welcome">Welcome back 👋</p>
+
+          <!-- Google button -->
+          <button class="btn-google" id="btn-google-signin" type="button">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.347 2.827.957 4.042l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="divider" aria-hidden="true"><span>or</span></div>
+
+          <!-- Email/pass form -->
+          <form id="form-signin" novalidate>
+            <div class="auth-field">
+              <label for="si-email" class="auth-label">Email</label>
+              <input type="email" id="si-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="auth-field">
+              <label for="si-pass" class="auth-label">
+                Password
+                <button type="button" class="forgot-link" id="btn-forgot">Forgot?</button>
+              </label>
+              <div class="pass-wrap">
+                <input type="password" id="si-pass" class="auth-input" placeholder="••••••••" autocomplete="current-password" required />
+                <button type="button" class="pass-toggle" id="toggle-si-pass" aria-label="Toggle password visibility">👁</button>
+              </div>
+            </div>
+            <div class="auth-error" id="signin-error" role="alert" hidden></div>
+            <button type="submit" class="btn-primary-auth" id="btn-email-signin">
+              <span class="btn-text">Sign In</span>
+              <span class="btn-spinner" hidden aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              </span>
+            </button>
+            <button type="button" class="btn-secondary-auth btn-guest-mode">
+              ⚡ Try Demo Mode (Instant Access)
+            </button>
+          </form>
+        </div>
+
+        <!-- ── SIGN UP pane ── -->
+        <div class="auth-pane hidden" id="pane-signup" role="tabpanel" aria-labelledby="tab-signup">
+          <p class="auth-welcome">Create your account ✦</p>
+
+          <button class="btn-google" id="btn-google-signup" type="button">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+              <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+              <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/>
+              <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.347 2.827.957 4.042l3.007-2.332z"/>
+              <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="divider" aria-hidden="true"><span>or</span></div>
+
+          <form id="form-signup" novalidate>
+            <div class="auth-field">
+              <label for="su-name" class="auth-label">Display Name</label>
+              <input type="text" id="su-name" class="auth-input" placeholder="Your name" autocomplete="name" required />
+            </div>
+            <div class="auth-field">
+              <label for="su-email" class="auth-label">Email</label>
+              <input type="email" id="su-email" class="auth-input" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="auth-field">
+              <label for="su-pass" class="auth-label">Password</label>
+              <div class="pass-wrap">
+                <input type="password" id="su-pass" class="auth-input" placeholder="Min. 8 characters" autocomplete="new-password" required minlength="8" />
+                <button type="button" class="pass-toggle" id="toggle-su-pass" aria-label="Toggle password visibility">👁</button>
+              </div>
+              <div class="pass-strength-wrap" aria-hidden="true">
+                <div class="pass-strength-bar" id="pass-strength-bar"></div>
+              </div>
+              <span class="pass-strength-label" id="pass-strength-label"></span>
+            </div>
+            <div class="auth-error" id="signup-error" role="alert" hidden></div>
+            <button type="submit" class="btn-primary-auth" id="btn-email-signup">
+              <span class="btn-text">Create Account</span>
+              <span class="btn-spinner" hidden aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              </span>
+            </button>
+            <button type="button" class="btn-secondary-auth btn-guest-mode">
+              ⚡ Try Demo Mode (Instant Access)
+            </button>
+            <p class="auth-terms">By creating an account you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+          </form>
+        </div>
+
+        <!-- Config notice -->
+        <div class="config-notice" id="config-notice" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Firebase config not set up yet. <a href="https://console.firebase.google.com" target="_blank" rel="noopener">Set up Firebase</a> then paste your config into <code>firebase-config.js</code>.
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Core logic -->
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="auth.js"></script>
+  
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(registration => {
+          console.log('SW registered: ', registration);
+        }).catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

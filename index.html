@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACK — Smart Expense Intelligence</title>
+  <meta name="description" content="TRACK is your personal finance command center. Log expenses, set budgets, and take control of every rupee — beautifully." />
+  <meta name="theme-color" content="#0a0d1a" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css?v=2" />
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- jsPDF + AutoTable (PDF export) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- ── Animated background canvas ── -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ── Noise overlay ── -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ── Gradient mesh ── -->
+  <div class="mesh-bg" aria-hidden="true">
+    <div class="mesh-blob blob-1"></div>
+    <div class="mesh-blob blob-2"></div>
+    <div class="mesh-blob blob-3"></div>
+    <div class="mesh-blob blob-4"></div>
+  </div>
+
+  <div class="app-shell">
+
+    <!-- ===== HERO HEADER ===== -->
+    <header class="hero-header" role="banner">
+      <div class="header-inner">
+
+        <!-- Brand -->
+        <div class="brand">
+          <div class="brand-logo">
+            <div class="logo-glyph">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <path d="M4 20L10 12L15 17L20 8L24 14" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="24" cy="14" r="2.5" fill="url(#grad1)"/>
+                <defs>
+                  <linearGradient id="grad1" x1="4" y1="20" x2="24" y2="8" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="100%" stop-color="#38bdf8"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <span class="brand-name">TRACK</span>
+          </div>
+          <span class="brand-tag">Finance Intelligence</span>
+        </div>
+
+        <!-- Center pill nav -->
+        <nav class="pill-nav" aria-label="Navigation tabs">
+          <button class="pill-btn active" id="nav-dashboard" aria-selected="true">Dashboard</button>
+          <button class="pill-btn" id="nav-transactions" aria-selected="false">Transactions</button>
+          <button class="pill-btn" id="nav-add" aria-selected="false">Add Expense</button>
+          <div class="pill-indicator" id="pill-indicator" aria-hidden="true"></div>
+        </nav>
+
+        <!-- Right cluster -->
+        <div class="header-cluster">
+          <div class="date-chip" id="current-date-badge" aria-label="Today's date"></div>
+          <!-- User chip is injected here by app.js, theme toggle moved to user dropdown -->
+        </div>
+      </div>
+
+      <!-- Hero sub-bar -->
+      <div class="hero-sub">
+        <p class="hero-sub-text">Every rupee. Every decision. <em>Accounted for.</em></p>
+      </div>
+    </header>
+
+    <!-- ===== MAIN APP ===== -->
+    <main class="app-main" id="app-main">
+
+      <!-- ── DASHBOARD PANEL ── -->
+      <div class="panel" id="panel-dashboard">
+
+        <!-- Magic Input -->
+        <section class="magic-input-wrap" aria-label="Magic Input">
+          <div class="magic-input-container">
+            <span class="magic-sparkle">✨</span>
+            <input type="text" id="magic-input" class="magic-field" placeholder="Type 'Spent 450 on Starbucks' and hit Enter..." autocomplete="off" />
+            <button class="magic-btn" id="btn-magic-add">Add</button>
+          </div>
+          <div class="magic-hint" id="magic-hint">Magic input: Automatically detects amount and category.</div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid" aria-label="Monthly summary">
+          <div class="kpi-card kpi-spent">
+            <div class="kpi-glow"></div>
+            <div class="kpi-inner">
+              <div class="kpi-icon-wrap">
+                <span class="kpi-icon" aria-hidden="true">₹</span>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label">Spent This Month</span>
+                <span class="kpi-value" id="summary-total">₹0</span>
+                <span class="kpi-trend" id="kpi-trend-spent"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-txn">
+            <div class="kpi-glow"></div>
+            <div class="kpi-inner">
+              <div class="kpi-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="9" y2="15"/><line x1="11" y1="15" x2="15" y2="15"/></svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label">Transactions</span>
+                <span class="kpi-value" id="summary-count">0</span>
+                <span class="kpi-trend" id="kpi-trend-count"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-cat">
+            <div class="kpi-glow"></div>
+            <div class="kpi-inner">
+              <div class="kpi-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2l2.5 7H22l-6 4.5 2.5 7L12 17l-6.5 3.5L8 13.5 2 9h7.5z"/></svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label">Top Category</span>
+                <span class="kpi-value kpi-value--sm" id="summary-top">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-budget-card">
+            <div class="kpi-glow"></div>
+            <div class="kpi-inner">
+              <div class="kpi-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="kpi-body">
+                <span class="kpi-label">Budget Left</span>
+                <span class="kpi-value kpi-value--sm" id="kpi-budget-left">Not set</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Budget Section -->
+        <section class="budget-module glass-panel" id="budget-section" aria-label="Monthly Budget">
+          <div class="budget-top">
+            <div class="budget-left">
+              <span class="budget-label">Monthly Budget</span>
+              <span class="budget-sublabel" id="budget-used-label"></span>
+            </div>
+            <div class="budget-right">
+              <span class="budget-amount" id="budget-amount-display">Not set</span>
+              <button class="pill-action-btn" id="btn-set-budget">✏️ Set Budget</button>
+            </div>
+          </div>
+          <div class="budget-progress-wrap" id="budget-bar-track">
+            <div class="budget-progress-fill" id="budget-bar-fill">
+              <div class="budget-shimmer"></div>
+            </div>
+          </div>
+          <div class="budget-edit-row" id="budget-input-row" hidden>
+            <div class="budget-input-group">
+              <span class="budget-prefix">₹</span>
+              <input type="number" id="budget-input" class="budget-field" placeholder="Enter monthly budget" min="1" />
+            </div>
+            <button class="btn-save-budget" id="btn-save-budget">Save</button>
+            <button class="btn-cancel-budget" id="btn-cancel-budget">✕</button>
+          </div>
+          <div class="burn-rate-warning" id="burn-rate-warning" hidden>
+            <span class="burn-icon">💡</span>
+            <span id="burn-text"></span>
+          </div>
+        </section>
+
+        <!-- Insights / Charts Section -->
+        <section class="insights-grid" id="insights-section" aria-label="Spending Insights">
+          <!-- Donut Chart -->
+          <div class="chart-card glass-panel">
+            <h3 class="chart-title">Spending by Category</h3>
+            <div class="chart-container donut-container">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+          <!-- Line Chart -->
+          <div class="chart-card glass-panel">
+            <h3 class="chart-title">Spending Trends</h3>
+            <div class="chart-container line-container">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /panel-dashboard -->
+
+      <!-- ── TRANSACTIONS PANEL ── -->
+      <div class="panel panel--hidden" id="panel-transactions">
+        <!-- Expenses List Section -->
+        <section class="list-module" aria-label="Expense List">
+          <div class="list-toolbar">
+            <h2 class="module-title">
+              <span class="module-title-dot" aria-hidden="true"></span>
+              Transactions
+            </h2>
+            <div class="toolbar-right">
+              <button class="export-btn" id="btn-export" title="Download PDF Statement">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Statement PDF
+              </button>
+              <div class="month-nav">
+                <button class="month-nav-btn" id="btn-prev-month" aria-label="Previous month">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <span class="month-label" id="month-label"></span>
+                <button class="month-nav-btn" id="btn-next-month" aria-label="Next month">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search -->
+          <div class="search-wrap">
+            <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              id="search-input"
+              class="search-field"
+              placeholder="Search by note or category…"
+              autocomplete="off"
+              aria-label="Search expenses"
+            />
+          </div>
+
+          <!-- List -->
+          <div class="expense-list" id="expense-list" role="list" aria-label="Expense entries"></div>
+
+          <!-- Empty -->
+          <div class="empty-state" id="empty-state" hidden aria-live="polite">
+            <div class="empty-ring">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <p class="empty-title">No transactions yet</p>
+            <p class="empty-sub">Hit <strong>Add Expense</strong> to log your first one</p>
+          </div>
+        </section>
+      </div><!-- /panel-transactions -->
+
+      <!-- ── ADD EXPENSE PANEL ── -->
+      <div class="panel panel--hidden" id="panel-add">
+        <section class="form-module glass-panel" aria-label="Add Expense">
+          <div class="form-header">
+            <h2 class="form-module-title" id="form-title">
+              <span id="form-title-icon" aria-hidden="true">✦</span>
+              <span id="form-title-text">New Expense</span>
+            </h2>
+            <span class="form-badge" id="form-badge">Add</span>
+          </div>
+
+          <form id="expense-form" novalidate autocomplete="off">
+            <input type="hidden" id="edit-id" value="" />
+
+            <div class="field-grid">
+              <!-- Amount -->
+              <div class="field-group field-amount">
+                <label for="expense-amount" class="field-label">Amount</label>
+                <div class="field-input-wrap">
+                  <span class="field-prefix" aria-hidden="true">₹</span>
+                  <input type="number" id="expense-amount" class="field-input" placeholder="0.00" min="1" step="0.01" required />
+                </div>
+              </div>
+
+              <!-- Date -->
+              <div class="field-group">
+                <label for="expense-date" class="field-label">Date</label>
+                <input type="date" id="expense-date" class="field-input" required />
+              </div>
+
+              <!-- Category -->
+              <div class="field-group">
+                <label for="expense-category" class="field-label">Category</label>
+                <div class="select-wrap">
+                  <select id="expense-category" class="field-input field-select" required>
+                    <option value="" disabled selected>Select category…</option>
+                    <option value="groceries">🛒 Groceries</option>
+                    <option value="food">🍔 Food &amp; Dining</option>
+                    <option value="transport">🚗 Transport</option>
+                    <option value="bills">💡 Bills &amp; Utilities</option>
+                    <option value="entertainment">🎮 Entertainment</option>
+                    <option value="shopping">👗 Shopping</option>
+                    <option value="health">💊 Health</option>
+                    <option value="other">📦 Other</option>
+                  </select>
+                  <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+              </div>
+
+              <!-- Note -->
+              <div class="field-group field-note">
+                <label for="expense-note" class="field-label">Note <span class="field-optional">(optional)</span></label>
+                <input type="text" id="expense-note" class="field-input" placeholder="What did you spend on?" maxlength="80" />
+              </div>
+            </div>
+
+            <!-- Recurring toggle -->
+            <label class="toggle-row" for="expense-recurring">
+              <span class="toggle-text">
+                <span class="toggle-icon" aria-hidden="true">🔁</span>
+                Mark as recurring
+                <span class="toggle-desc">Auto-adds each month</span>
+              </span>
+              <div class="toggle-wrap">
+                <input type="checkbox" id="expense-recurring" class="toggle-input" role="switch" />
+                <div class="toggle-slider">
+                  <div class="toggle-knob"></div>
+                </div>
+              </div>
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="btn-add-expense">
+                <span class="btn-primary-icon" id="btn-icon" aria-hidden="true">+</span>
+                <span id="btn-label">Add Expense</span>
+              </button>
+              <button type="button" class="btn-ghost" id="btn-cancel-edit" hidden>Cancel</button>
+            </div>
+          </form>
+
+          <div class="toast-wrap">
+            <div class="toast" id="toast" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+      </div><!-- /panel-add -->
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="app-footer" role="contentinfo">
+      <div class="footer-inner">
+        <span class="footer-lock">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Secured · Cloud synced · Your data only
+        </span>
+        <span class="footer-brand">TRACK &copy; 2026</span>
+      </div>
+    </footer>
+
+  </div><!-- /app-shell -->
+
+  <!-- ===== PDF STATEMENT MODAL ===== -->
+  <div class="modal-backdrop" id="pdf-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title" hidden>
+    <div class="modal-card pdf-modal-card">
+
+      <div class="pdf-modal-header">
+        <div class="pdf-modal-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div>
+          <h3 class="modal-title" id="pdf-modal-title">House Expenses Report</h3>
+          <p class="modal-sub" style="margin:0">Choose a period to download</p>
+        </div>
+      </div>
+
+      <!-- Period quick picks -->
+      <div class="pdf-period-grid" role="group" aria-label="Statement period">
+        <button class="period-pill active" data-period="current" id="period-current">This Month</button>
+        <button class="period-pill" data-period="last" id="period-last">Last Month</button>
+        <button class="period-pill" data-period="3months" id="period-3months">Last 3 Months</button>
+        <button class="period-pill" data-period="custom" id="period-custom">Custom Range</button>
+      </div>
+
+      <!-- Custom date range (shown only when Custom is selected) -->
+      <div class="pdf-range-row" id="pdf-range-row" hidden>
+        <div class="pdf-range-field">
+          <label for="pdf-from" class="pdf-range-label">From</label>
+          <input type="date" id="pdf-from" class="field-input" />
+        </div>
+        <div class="pdf-range-sep" aria-hidden="true">→</div>
+        <div class="pdf-range-field">
+          <label for="pdf-to" class="pdf-range-label">To</label>
+          <input type="date" id="pdf-to" class="field-input" />
+        </div>
+      </div>
+
+      <div class="modal-btns">
+        <button class="btn-ghost modal-cancel-btn" id="btn-pdf-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-pdf-download" style="flex:1;padding:12px 20px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== DELETE MODAL ===== -->
+  <div class="modal-backdrop" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-icon-wrap" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+      </div>
+      <h3 class="modal-title" id="modal-title">Delete expense?</h3>
+      <p class="modal-sub">This action cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="btn-ghost modal-cancel-btn" id="btn-modal-cancel">Keep it</button>
+        <button class="btn-danger" id="btn-modal-confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
